@@ -33,8 +33,8 @@ button.secondary{background:#d9e4ec}
 (()=> {
 const root=document.getElementById('game');
 if(!window.THREE){document.getElementById('menu').innerHTML='<h1>3D motor yüklenemedi</h1><p>İnternet bağlantısını kontrol edip sayfayı yenile.</p>';return;}
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9fc7df); scene.fog=new THREE.Fog(0x9fc7df,45,135);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9fc7df); scene.fog=new THREE.Fog(0x9fc7df,120,900);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3000);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"}); renderer.setPixelRatio(Math.min(devicePixelRatio,.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x52604b,2));
 const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-30,55,25);sun.castShadow=false;scene.add(sun);
