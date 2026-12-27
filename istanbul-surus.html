@@ -42,7 +42,7 @@ const materialCache=new Map();const mat=(c,rough=.8)=>{const key=String(c)+"_"+r
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100000,100000),mat(0x68796a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;scene.add(m);return m;}
 const road=box(0,.015,0,18,.03,100000,0x30363b);
-for(let z=-490;z<500;z+=24)box(0,.04,z,.18,.02,5,0xe9d9a8);
+// Ana yolun kesikli orta çizgileri worldMarkers döngüsünde oluşturulur; çift çizim titremeye neden oluyordu.
 // Yeni geniş şehir: ana yola bağlanan paralel ve enine caddeler.
 const sideRoadXs=[-150,-90,-45,45,90,150];
 for(const x of sideRoadXs){
