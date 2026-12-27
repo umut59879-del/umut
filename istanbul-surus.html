@@ -35,12 +35,12 @@ const root=document.getElementById('game');
 if(!window.THREE){document.getElementById('menu').innerHTML='<h1>3D motor yüklenemedi</h1><p>İnternet bağlantısını kontrol edip sayfayı yenile.</p>';return;}
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9fc7df); scene.fog=new THREE.Fog(0x9fc7df,55,190);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x52604b,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,rough=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-30,55,25);sun.castShadow=false;scene.add(sun);
+const materialCache=new Map();const mat=(c,rough=.8)=>{const key=String(c)+"_"+rough;if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color:c,roughness:rough}));return materialCache.get(key);};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100000,100000),mat(0x68796a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
+function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;scene.add(m);return m;}
 const road=box(0,.015,0,18,.03,100000,0x30363b);
 for(let z=-490;z<500;z+=12)box(0,.04,z,.18,.02,5,0xe9d9a8);
 // Yeni geniş şehir: ana yola bağlanan paralel ve enine caddeler.
@@ -64,8 +64,7 @@ for(let x=-210;x<=210;x+=30){
   const w=10+Math.random()*7,d=10+Math.random()*8,h=7+Math.random()*24;
   const palette=[0xc8b8a2,0xb7c4c8,0xd3c6b0,0x9daeb4,0xaaa0a0,0xb5b99e];
   const building=box(x+(Math.random()-.5)*5,h/2,z+(Math.random()-.5)*5,w,h,d,palette[Math.floor(Math.random()*palette.length)]);
-  for(let yy=2;yy<h-1;yy+=3){
-   for(let xx=-w/2+1;xx<w/2-0.5;xx+=3){
+  for(let yy=2;yy<h-1;yy+=999){for(let xx=-w/2+1;xx<w/2-0.5;xx+=999){
     const win=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.25,.08),mat(0x456b7b,.35));
     win.position.set(building.position.x+xx,yy,building.position.z+d/2+.05);scene.add(win);
    }
@@ -77,7 +76,7 @@ for(let side of [-1,1]){
  for(let z=-490;z<500;z+=18){
   let h=8+Math.random()*17,w=7+Math.random()*5,d=8+Math.random()*7;
   let b=box(side*(19+Math.random()*5),h/2,z,w,h,d,[0xc8b8a2,0xb7c4c8,0xd3c6b0,0x9daeb4][Math.floor(Math.random()*4)]);
-  for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+1;xx<w/2;xx+=2.5){
+  for(let yy=2;yy<h-1;yy+=999)for(let xx=-w/2+1;xx<w/2;xx+=999){
    let win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.08),mat(0x456b7b,.35));win.position.set(b.position.x+xx,yy,z+d/2+.05);scene.add(win);
   }
  }
