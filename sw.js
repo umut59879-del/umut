@@ -1,4 +1,4 @@
-const CACHE_NAME = 'istanbul-surus-offline-v1';
+const CACHE_NAME = 'istanbul-surus-offline-v2';
 const APP_FILES = ['./istanbul-surus.html', './three.min.js'];
 
 self.addEventListener('install', event => {
