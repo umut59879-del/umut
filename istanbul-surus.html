@@ -39,13 +39,42 @@ const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio
 scene.add(new THREE.HemisphereLight(0xd9efff,0x52604b,2));
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,rough=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x68796a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,1100),mat(0x68796a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-const road=box(0,.015,0,15,.03,420,0x30363b);
-for(let z=-200;z<210;z+=12)box(0,.04,z,.18,.02,5,0xe9d9a8);
+const road=box(0,.015,0,18,.03,1000,0x30363b);
+for(let z=-490;z<500;z+=12)box(0,.04,z,.18,.02,5,0xe9d9a8);
+// Yeni geniş şehir: ana yola bağlanan paralel ve enine caddeler.
+const sideRoadXs=[-150,-90,-45,45,90,150];
+for(const x of sideRoadXs){
+ box(x,.02,0,13,.035,1000,0x30363b);
+ for(let z=-490;z<500;z+=18)box(x,.045,z,.16,.02,6,0xe9d9a8);
+}
+const crossRoadZs=[];
+for(let z=-400;z<=400;z+=100){
+ crossRoadZs.push(z);
+ box(0,.025,z,430,.04,14,0x30363b);
+ for(let x=-210;x<=210;x+=12)box(x,.05,z,.18,.02,5,0xe9d9a8);
+}
+// Cadde aralarına yeni binalar ve mahalle blokları.
+for(let x=-210;x<=210;x+=30){
+ for(let z=-460;z<=460;z+=30){
+  const nearVertical=[0,...sideRoadXs].some(rx=>Math.abs(x-rx)<13);
+  const nearHorizontal=crossRoadZs.some(rz=>Math.abs(z-rz)<13);
+  if(nearVertical||nearHorizontal)continue;
+  const w=10+Math.random()*7,d=10+Math.random()*8,h=7+Math.random()*24;
+  const palette=[0xc8b8a2,0xb7c4c8,0xd3c6b0,0x9daeb4,0xaaa0a0,0xb5b99e];
+  const building=box(x+(Math.random()-.5)*5,h/2,z+(Math.random()-.5)*5,w,h,d,palette[Math.floor(Math.random()*palette.length)]);
+  for(let yy=2;yy<h-1;yy+=3){
+   for(let xx=-w/2+1;xx<w/2-0.5;xx+=3){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.25,.08),mat(0x456b7b,.35));
+    win.position.set(building.position.x+xx,yy,building.position.z+d/2+.05);scene.add(win);
+   }
+  }
+ }
+}
 for(let side of [-1,1]){
- box(side*9,.08,0,2,.15,420,0xaaa99c);
- for(let z=-190;z<205;z+=18){
+ box(side*10,.08,0,2,.15,1000,0xaaa99c);
+ for(let z=-490;z<500;z+=18){
   let h=8+Math.random()*17,w=7+Math.random()*5,d=8+Math.random()*7;
   let b=box(side*(19+Math.random()*5),h/2,z,w,h,d,[0xc8b8a2,0xb7c4c8,0xd3c6b0,0x9daeb4][Math.floor(Math.random()*4)]);
   for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+1;xx<w/2;xx+=2.5){
@@ -53,7 +82,7 @@ for(let side of [-1,1]){
   }
  }
 }
-const water=new THREE.Mesh(new THREE.PlaneGeometry(300,500),mat(0x397f9d,.3));water.rotation.x=-Math.PI/2;water.position.set(175,.01,0);scene.add(water);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(260,1100),mat(0x397f9d,.3));water.rotation.x=-Math.PI/2;water.position.set(520,.01,0);scene.add(water);
 for(let i=0;i<35;i++){let h=10+Math.random()*35;box(-55-Math.random()*35,h/2,-190+i*12,8,h,8,0x87979c);}
 const car=new THREE.Group();scene.add(car);
 const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.65,4.3),mat(0xd62d25,.35));body.position.y=.85;body.castShadow=true;car.add(body);
@@ -167,7 +196,7 @@ const clutchDown=clutchTouch||keys[' '];
 if(!engineOn){speed*=Math.max(0,1-2.8*dt);rpm=0;}else{const clutchEngaged=(!manualGears||!clutchDown)?1:0;if(gear===0){rpm=THREE.MathUtils.clamp(rpm+(forward?1500:-850)*dt,850,6500);speed*=Math.max(0,1-1.5*dt);}else{if(forward&&clutchEngaged&&gear>0)speed+=8*clutchEngaged*dt*(gear===1?1:Math.max(.35,1-(gear-1)*.11));if(forward&&clutchEngaged&&gear===-1)speed-=7*dt;if(!clutchEngaged)rpm=THREE.MathUtils.clamp(rpm+(forward?1700:-500)*dt,900,6500);else{const ratio=gear===-1?1.2:Math.max(.18,1.15-(gear-1)*.15);rpm=THREE.MathUtils.clamp(900+Math.abs(speed)*310*ratio,900,6500);}if(clutchEngaged&&Math.abs(speed)<1.2&&gear>1&&!forward){engineOn=false;rpm=0;setDriveMessage('Motor stop etti! R ile çalıştır.');}}}if(back){speed+=speed>0?-25*dt:-8*dt;}else if(!forward)speed*=Math.max(0,1-1.05*dt);if(gear===0)speed*=Math.max(0,1-2*dt);speed=THREE.MathUtils.clamp(speed,-9,36);updateDriveInfo();
 let steer=(left?1:0)-(right?1:0);heading+=steer*dt*(.8+Math.abs(speed)*.045)*(speed>=0?1:-1);car.rotation.y=heading;
 car.position.x+=Math.sin(heading)*speed*dt;car.position.z+=Math.cos(heading)*speed*dt;
-car.position.x=THREE.MathUtils.clamp(car.position.x,-5.8,5.8);
+car.position.x=THREE.MathUtils.clamp(car.position.x,-220,220);car.position.z=THREE.MathUtils.clamp(car.position.z,-500,500);
 wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
 document.getElementById('speed').textContent=Math.round(Math.abs(speed)*4);
 if(peer&&peer.open&&performance.now()-lastNetworkSend>100){lastNetworkSend=performance.now();const packet={type:'state',id:peer.id,x:car.position.x,z:car.position.z,heading:heading,mods:getMyMods()};if(isHost){sendToGuests(packet);}else{const hostConn=connections.find(c=>c.open);if(hostConn)hostConn.send(packet);}}
