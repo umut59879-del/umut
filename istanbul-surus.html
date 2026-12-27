@@ -12,7 +12,7 @@ h1{margin:0 0 8px;font-size:30px}p{color:#d4e0e8;line-height:1.45}
 button{border:0;border-radius:12px;padding:13px 18px;background:#ff8a27;color:#171717;font-weight:800;font-size:16px;margin:5px;cursor:pointer}
 button.secondary{background:#d9e4ec}
 #hud{display:none;top:12px;left:12px;padding:10px 14px;font-weight:bold}
-#actions{display:none;position:absolute;right:12px;top:12px}
+#actions{display:none;position:absolute;right:12px;top:12px;max-width:48vw;display:none;flex-wrap:wrap;justify-content:flex-end}
 #help{display:none;position:absolute;left:12px;bottom:12px;padding:10px 13px;font-size:13px}
 #touch{display:none;position:absolute;left:22px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;touch-action:none}
 #stick{position:absolute;width:54px;height:54px;left:36px;top:36px;border-radius:50%;background:#ffffffaa}
@@ -25,7 +25,7 @@ button.secondary{background:#d9e4ec}
 <div id="menu" class="panel"><h1>İSTANBUL SÜRÜŞ</h1><p>Garajdan çık, İstanbul sokaklarında sürüş yap. Bilgisayarda WASD veya ok tuşları; tablette joystick ve gaz düğmesi.</p><button id="start">GARAJDAN ÇIK</button><button id="offlineStart" class="secondary">İNTERNETSİZ OYNA</button><button id="openMods" class="secondary">MODİFİYE</button><button id="quality" class="secondary">Grafik: Dengeli</button><div id="onlinePanel"><b>🌐 ONLINE (2-6 OYUNCU)</b><p style="font-size:12px">Oda kur veya arkadaşının oda kodunu gir.</p><button id="hostRoom">ODA KUR</button><br><input id="roomCode" maxlength="8" placeholder="ODA KODU"><button id="joinRoom" class="secondary">KATIL</button><div id="onlineStatus">Bağlantı bekleniyor.</div></div><p style="font-size:12px">3D tarayıcı oyunu</p></div>
 <div id="modPanel" class="panel"><h2>🔧 GARAJ MODİFİYE</h2><label>Boya rengi<select id="paintChoice"><option value="#d62d25">Kırmızı</option><option value="#101820">Siyah</option><option value="#f2f2f2">Beyaz</option><option value="#1677ff">Mavi</option><option value="#19a45b">Yeşil</option><option value="#f0c419">Sarı</option><option value="#a64dff">Mor</option></select></label><label>Jant rengi<select id="rimChoice"><option value="#c9d0d6">Gümüş</option><option value="#111111">Siyah</option><option value="#e0b52b">Altın</option><option value="#e34b4b">Kırmızı</option><option value="#35b9ff">Mavi</option></select></label><label><input type="checkbox" id="spoilerChoice"> Spoiler tak</label><label><input type="checkbox" id="neonChoice"> Alt neon ışık</label><label><input type="checkbox" id="lowerChoice"> Arabayı alçalt</label><button id="closeMods" class="secondary">KAPAT</button></div>
 <div id="playerCount" class="panel">Oyuncular: <span id="countValue">1/6</span></div><div id="hud" class="panel">HIZ: <span id="speed">0</span> km/sa</div><div id="driveInfo" class="panel">VİTES: <span id="gearValue">N</span> · DEVİR: <span id="rpmValue">900</span> RPM <span id="driveMessage"></span></div>
-<div id="actions"><button id="camera" class="secondary">Kamera: Takip</button><button id="back" class="secondary">Garaja dön</button></div>
+<div id="actions"><button id="camera" class="secondary">Kamera: Takip</button><button id="trafficToggle" class="secondary">🚗 Trafik: Açık</button><button id="peopleToggle" class="secondary">🚶 İnsanlar: Açık</button><button id="soundToggle" class="secondary">🔊 Ses: Açık</button><button id="horn" class="secondary">📣 Korna</button><button id="back" class="secondary">Garaja dön</button></div>
 <div id="help" class="panel">W: gaz · S: fren · SPACE: debriyaj · E/Q: vites · A-D: dön · C: kamera</div>
 <div id="touch"><div id="stick"></div></div><div id="pedals"><button id="clutch">DEBRİYAJ</button><button id="brake">FREN</button><button id="gas">GAZ</button><div id="shiftControls"><button id="gearDown">− VİTES</button><button id="gearUp">+ VİTES</button><button id="gearToggle" class="secondary">VİTES: AÇIK</button></div></div><button id="phoneButton" title="Telefon">📱</button><div id="phonePanel" class="panel"><h3>📱 SÜRÜŞ TELEFONU</h3><div id="phonePlayers">Oyuncular: yalnızsın</div><div id="chatMessages"></div><input id="chatInput" maxlength="120" placeholder="Mesaj yaz..."><div><button id="sendChat">GÖNDER</button><button id="closePhone" class="secondary">KAPAT</button></div></div>
 <script src="three.min.js"></script>
@@ -39,14 +39,14 @@ const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio
 scene.add(new THREE.HemisphereLight(0xd9efff,0x52604b,2));
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,rough=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,1100),mat(0x68796a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100000,100000),mat(0x68796a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-const road=box(0,.015,0,18,.03,1000,0x30363b);
+const road=box(0,.015,0,18,.03,100000,0x30363b);
 for(let z=-490;z<500;z+=12)box(0,.04,z,.18,.02,5,0xe9d9a8);
 // Yeni geniş şehir: ana yola bağlanan paralel ve enine caddeler.
 const sideRoadXs=[-150,-90,-45,45,90,150];
 for(const x of sideRoadXs){
- box(x,.02,0,13,.035,1000,0x30363b);
+ box(x,.02,0,13,.035,100000,0x30363b);
  for(let z=-490;z<500;z+=18)box(x,.045,z,.16,.02,6,0xe9d9a8);
 }
 const crossRoadZs=[];
@@ -82,7 +82,7 @@ for(let side of [-1,1]){
   }
  }
 }
-const water=new THREE.Mesh(new THREE.PlaneGeometry(260,1100),mat(0x397f9d,.3));water.rotation.x=-Math.PI/2;water.position.set(520,.01,0);scene.add(water);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(260,100000),mat(0x397f9d,.3));water.rotation.x=-Math.PI/2;water.position.set(520,.01,0);scene.add(water);
 for(let i=0;i<35;i++){let h=10+Math.random()*35;box(-55-Math.random()*35,h/2,-190+i*12,8,h,8,0x87979c);}
 const car=new THREE.Group();scene.add(car);
 const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.65,4.3),mat(0xd62d25,.35));body.position.y=.85;body.castShadow=true;car.add(body);
@@ -125,7 +125,8 @@ box(0,.1,0,24,.2,22,0x555b60);box(0,6,-10,24,12,.5,0x4d555b);box(-12,3,0,.5,6,22
 box(0,11,0,24,.5,22,0x38434b);box(0,.2,10,24,.3,.5,0x4d555b);
 box(0,8,-9.65,9,1.6,.2,0xf08a32);
 car.position.set(0,0,3);
-let driving=false,camMode=0,speed=0,heading=0,quality=0,keys={};let joy={x:0,y:0},gasTouch=false,brakeTouch=false,clutchTouch=false,gear=0,rpm=900,engineOn=true,manualGears=true;
+let driving=false,camMode=0,speed=0,heading=0,quality=0,keys={};
+let trafficEnabled=true,peopleEnabled=true,soundEnabled=true,audioCtx=null,engineOsc=null,engineGain=null,trafficCars=[],pedestrians=[],worldMarkers=[];let joy={x:0,y:0},gasTouch=false,brakeTouch=false,clutchTouch=false,gear=0,rpm=900,engineOn=true,manualGears=true;
 let peer=null,isHost=false,roomId='',connections=[],remoteCars=new Map(),lastNetworkSend=0;
 const onlineStatus=document.getElementById('onlineStatus');
 function setOnlineStatus(t){onlineStatus.textContent=t;}
@@ -158,6 +159,18 @@ function loadPeerLibrary(){return new Promise((resolve,reject)=>{if(window.Peer)
 async function hostOnline(){try{await loadPeerLibrary();}catch(e){setOnlineStatus('Online için internet gerekir. İnternetsiz Oyna düğmesini kullanabilirsin.');return;}stopOnline();roomId=document.getElementById('roomCode').value.trim().toUpperCase()||Math.random().toString(36).slice(2,7).toUpperCase();roomId=roomId.replace(/[^A-Z0-9]/g,'').slice(0,8);document.getElementById('roomCode').value=roomId;isHost=true;peer=new Peer('istanbul-'+roomId,{debug:1});setOnlineStatus('Oda kuruluyor...');peer.on('open',()=>{setOnlineStatus('Oda hazır! Arkadaşlarına '+roomId+' kodunu ver.');updatePlayerCount();start();});peer.on('connection',c=>{if(connections.filter(x=>x.open).length>=5){c.on('open',()=>{c.send({type:'full'});c.close();});return;}attachConnection(c);});peer.on('error',e=>setOnlineStatus('Oda açılamadı: '+e.type+'. Başka bir kod dene.'));}
 async function joinOnline(){try{await loadPeerLibrary();}catch(e){setOnlineStatus('Online için internet gerekir. İnternetsiz Oyna düğmesini kullanabilirsin.');return;}const code=document.getElementById('roomCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){setOnlineStatus('Önce oda kodunu yaz.');return;}stopOnline();roomId=code;isHost=false;peer=new Peer(undefined,{debug:1});setOnlineStatus('Odaya bağlanılıyor...');peer.on('open',()=>{const c=peer.connect('istanbul-'+roomId,{reliable:true});attachConnection(c);c.on('open',()=>start());});peer.on('error',e=>setOnlineStatus('Bağlanılamadı: '+e.type+'. Oda sahibi açık mı?'));}
 document.getElementById('hostRoom').onclick=hostOnline;document.getElementById('joinRoom').onclick=joinOnline;
+// Sonsuz sürüş yolu: yol yüzeyleri uzatıldı; kesikli çizgiler oyuncunun çevresinde döngüyle yenilenir.
+for(let i=0;i<120;i++){const marker=new THREE.Mesh(new THREE.BoxGeometry(.18,.02,5),mat(0xe9d9a8));marker.position.set(0,.055,-600+i*10);scene.add(marker);worldMarkers.push(marker);}
+function makeTrafficCar(color){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2, .62, 4),mat(color,.35));b.position.y=.82;g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.5,.72,1.8),mat(0x243b4a,.25));cab.position.set(0,1.48,-.2);g.add(cab);for(const x of [-1.03,1.03])for(const z of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.22,14),mat(0x151719));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w);}scene.add(g);return {group:g,phase:Math.random()*1000,lane:Math.random()<.5?-1:1,speed:5+Math.random()*8};}
+for(let i=0;i<12;i++){const t=makeTrafficCar([0x2878df,0xe3e3e3,0x202020,0xe6b52d,0x168a57,0xb83d3d][i%6]);t.group.position.set((i%2?1:-1)*5,0,-80-i*48);trafficCars.push(t);}
+function makePedestrian(){const g=new THREE.Group();const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.65,4,8),mat([0x2e6cc0,0xd66a32,0x318b62,0x8c58b5,0xdddddd][Math.floor(Math.random()*5)]));shirt.position.y=1.05;g.add(shirt);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),mat(0xc99570));head.position.y=1.58;g.add(head);const legs=[];for(const x of [-.12,.12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.15),mat(0x303b48));leg.position.set(x,.36,0);g.add(leg);legs.push(leg);}scene.add(g);return {group:g,legs,phase:Math.random()*6,walk:1+Math.random()*1.2,dir:Math.random()<.5?-1:1};}
+for(let i=0;i<22;i++){const p=makePedestrian();p.group.position.set((Math.random()<.5?-1:1)*(11+Math.random()*2),0,-100+Math.random()*200);pedestrians.push(p);}
+function startAudio(){if(!soundEnabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx){audioCtx=new AC();engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=75;engineGain.gain.value=.025;engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start();}if(audioCtx.state==='suspended')audioCtx.resume();}
+function beep(freq=440,duration=.18,volume=.08){if(!soundEnabled)return;startAudio();if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}
+document.getElementById('trafficToggle').onclick=()=>{trafficEnabled=!trafficEnabled;trafficCars.forEach(t=>t.group.visible=trafficEnabled);document.getElementById('trafficToggle').textContent='🚗 Trafik: '+(trafficEnabled?'Açık':'Kapalı');};
+document.getElementById('peopleToggle').onclick=()=>{peopleEnabled=!peopleEnabled;pedestrians.forEach(p=>p.group.visible=peopleEnabled);document.getElementById('peopleToggle').textContent='🚶 İnsanlar: '+(peopleEnabled?'Açık':'Kapalı');};
+document.getElementById('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;document.getElementById('soundToggle').textContent='🔊 Ses: '+(soundEnabled?'Açık':'Kapalı');if(!soundEnabled&&engineGain)engineGain.gain.setTargetAtTime(0,audioCtx.currentTime,.05);else if(soundEnabled){startAudio();if(engineGain)engineGain.gain.setTargetAtTime(.025,audioCtx.currentTime,.1);}};
+document.getElementById('horn').onclick=()=>{startAudio();beep(520,.25,.12);setTimeout(()=>beep(390,.3,.1),100);};
 function setDriveMessage(t){const el=document.getElementById('driveMessage');if(el)el.textContent=t;}
 function updateDriveInfo(){document.getElementById('gearValue').textContent=gear===0?'N':gear===-1?'R':gear;document.getElementById('rpmValue').textContent=Math.round(rpm);}
 function shiftGear(dir){if(!manualGears){setDriveMessage('Otomatik vites açık.');return;}if(!clutchTouch&&!keys[' ']){setDriveMessage('Vites için debriyaja bas!');return;}const next=Math.max(-1,Math.min(6,gear+dir));if(next===-1&&Math.abs(speed)>1){setDriveMessage('Geri vites için dur!');return;}gear=next;setDriveMessage('Vites değişti');updateDriveInfo();broadcastMyState();}
@@ -174,12 +187,12 @@ document.getElementById('gearToggle').onclick=()=>{
 function bindHold(id,field){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(field==='gas')gasTouch=true;if(field==='brake')brakeTouch=true;if(field==='clutch')clutchTouch=true;});const end=()=>{if(field==='gas')gasTouch=false;if(field==='brake')brakeTouch=false;if(field==='clutch')clutchTouch=false;};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);}
 bindHold('gas','gas');bindHold('brake','brake');bindHold('clutch','clutch');
 function garageMode(){document.getElementById('pedals').style.display='none';document.getElementById('driveInfo').style.display='none';document.getElementById('phoneButton').style.display='none';document.getElementById('phonePanel').style.display='none';if(peer){sendToGuests({type:'leave',id:peer.id});stopOnline();}document.getElementById('playerCount').style.display='none';driving=false;speed=0;gear=0;rpm=900;engineOn=true;gasTouch=brakeTouch=clutchTouch=false;car.position.set(0,0,3);heading=0;car.rotation.y=0;garage.visible=true;road.visible=false;water.visible=false;document.getElementById('menu').style.display='block';document.getElementById('hud').style.display='none';document.getElementById('actions').style.display='none';document.getElementById('help').style.display='none';}
-function start(){driving=true;gear=0;rpm=900;engineOn=true;document.getElementById('pedals').style.display='flex';document.getElementById('driveInfo').style.display='block';updateDriveInfo();setDriveMessage('Debriyaja basıp + VİTES ile 1’e al.');document.getElementById('phoneButton').style.display='block';garage.visible=false;road.visible=true;water.visible=true;car.position.set(0,0,0);heading=Math.PI;car.rotation.y=heading;document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='block';document.getElementById('actions').style.display='block';document.getElementById('help').style.display='block';}
+function start(){driving=true;startAudio();gear=0;rpm=900;engineOn=true;document.getElementById('pedals').style.display='flex';document.getElementById('driveInfo').style.display='block';updateDriveInfo();setDriveMessage('Debriyaja basıp + VİTES ile 1’e al.');document.getElementById('phoneButton').style.display='block';garage.visible=false;road.visible=true;water.visible=true;car.position.set(0,0,0);heading=Math.PI;car.rotation.y=heading;document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='block';document.getElementById('actions').style.display='block';document.getElementById('help').style.display='block';}
 document.getElementById('start').onclick=start;document.getElementById('offlineStart').onclick=()=>{setOnlineStatus('İnternetsiz mod açık. Tek başına oynuyorsun.');document.getElementById('onlinePanel').style.display='none';start();};document.getElementById('back').onclick=garageMode;
 function switchCam(){camMode=(camMode+1)%3;document.getElementById('camera').textContent=['Kamera: Takip','Kamera: Yakın','Kamera: Üst'][camMode];}
 document.getElementById('camera').onclick=switchCam;
 document.getElementById('quality').onclick=()=>{quality=(quality+1)%3;renderer.setPixelRatio(Math.min(devicePixelRatio,[1.6,1.1,.8][quality]));document.getElementById('quality').textContent='Grafik: '+['Dengeli','Performans','Hızlı'][quality];};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='c')switchCam();if(k==='e')shiftGear(1);if(k==='q')shiftGear(-1);if(k==='r'&&!engineOn){engineOn=true;rpm=900;setDriveMessage('Motor çalıştı');}if(k===' ')e.preventDefault();});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='h')beep(520,.25,.12);if(k==='c')switchCam();if(k==='e')shiftGear(1);if(k==='q')shiftGear(-1);if(k==='r'&&!engineOn){engineOn=true;rpm=900;setDriveMessage('Motor çalıştı');}if(k===' ')e.preventDefault();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const pad=document.getElementById('touch'),stick=document.getElementById('stick');let active=false;
 function padMove(e){let r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max;}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`;}
@@ -196,7 +209,13 @@ const clutchDown=clutchTouch||keys[' '];
 if(!engineOn){speed*=Math.max(0,1-2.8*dt);rpm=0;}else{const clutchEngaged=(!manualGears||!clutchDown)?1:0;if(gear===0){rpm=THREE.MathUtils.clamp(rpm+(forward?1500:-850)*dt,850,6500);speed*=Math.max(0,1-1.5*dt);}else{if(forward&&clutchEngaged&&gear>0)speed+=8*clutchEngaged*dt*(gear===1?1:Math.max(.35,1-(gear-1)*.11));if(forward&&clutchEngaged&&gear===-1)speed-=7*dt;if(!clutchEngaged)rpm=THREE.MathUtils.clamp(rpm+(forward?1700:-500)*dt,900,6500);else{const ratio=gear===-1?1.2:Math.max(.18,1.15-(gear-1)*.15);rpm=THREE.MathUtils.clamp(900+Math.abs(speed)*310*ratio,900,6500);}if(clutchEngaged&&Math.abs(speed)<1.2&&gear>1&&!forward){engineOn=false;rpm=0;setDriveMessage('Motor stop etti! R ile çalıştır.');}}}if(back){speed+=speed>0?-25*dt:-8*dt;}else if(!forward)speed*=Math.max(0,1-1.05*dt);if(gear===0)speed*=Math.max(0,1-2*dt);speed=THREE.MathUtils.clamp(speed,-9,36);updateDriveInfo();
 let steer=(left?1:0)-(right?1:0);heading+=steer*dt*(.8+Math.abs(speed)*.045)*(speed>=0?1:-1);car.rotation.y=heading;
 car.position.x+=Math.sin(heading)*speed*dt;car.position.z+=Math.cos(heading)*speed*dt;
-car.position.x=THREE.MathUtils.clamp(car.position.x,-220,220);car.position.z=THREE.MathUtils.clamp(car.position.z,-500,500);
+// Oyuncu koordinatları sürekli ilerleyebilir; yatayda yol ağı dışına taşmaması için geniş sınır kullanılır.
+car.position.x=THREE.MathUtils.clamp(car.position.x,-220,220);
+// Çizgi işaretlerini oyuncunun önünde sürekli döndürerek yolun sonu görünmez.
+worldMarkers.forEach((m,i)=>{let z=car.position.z-600+i*10;while(z<car.position.z-600)z+=1200;m.position.z=z;});
+trafficCars.forEach(t=>{if(!trafficEnabled)return;t.group.position.z+=t.speed*dt;if(t.group.position.z>car.position.z+100)t.group.position.z=car.position.z-550-Math.random()*100;t.group.position.x=t.lane*5;t.group.rotation.y=t.lane===1?Math.PI:0;});
+pedestrians.forEach(p=>{if(!peopleEnabled)return;p.phase+=dt*p.walk;p.group.position.z+=p.dir*dt*p.walk;if(p.group.position.z>car.position.z+90)p.group.position.z=car.position.z-250;if(p.group.position.z<car.position.z-250)p.group.position.z=car.position.z+90;p.legs[0].rotation.x=Math.sin(p.phase)*.55;p.legs[1].rotation.x=-Math.sin(p.phase)*.55;});
+if(engineOsc&&audioCtx&&soundEnabled){engineOsc.frequency.setTargetAtTime(65+Math.abs(speed)*8+(forward?25:0),audioCtx.currentTime,.08);if(engineGain)engineGain.gain.setTargetAtTime(.018+Math.abs(speed)*.0009,audioCtx.currentTime,.12);}
 wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
 document.getElementById('speed').textContent=Math.round(Math.abs(speed)*4);
 if(peer&&peer.open&&performance.now()-lastNetworkSend>100){lastNetworkSend=performance.now();const packet={type:'state',id:peer.id,x:car.position.x,z:car.position.z,heading:heading,mods:getMyMods()};if(isHost){sendToGuests(packet);}else{const hostConn=connections.find(c=>c.open);if(hostConn)hostConn.send(packet);}}
