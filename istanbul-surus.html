@@ -177,4 +177,5 @@ camera.position.lerp(target,.09);camera.lookAt(look);renderer.render(scene,camer
 garage.visible=true;road.visible=false;water.visible=false;camera.position.set(10,8,15);camera.lookAt(0,2,0);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 })();
-</script></body></html>
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Çevrimdışı önbellek kurulamadı:',err));}</script></body></html>
