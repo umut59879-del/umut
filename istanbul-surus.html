@@ -17,11 +17,13 @@ button.secondary{background:#d9e4ec}
 #touch{display:none;position:absolute;left:22px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;touch-action:none}
 #stick{position:absolute;width:54px;height:54px;left:36px;top:36px;border-radius:50%;background:#ffffffaa}
 #gas{display:none;position:absolute;right:25px;bottom:30px;width:85px;height:85px;border-radius:50%;background:#ff8a27dd;color:#111;font-weight:bold;touch-action:none}
+#modPanel{display:none;right:12px;top:70px;width:min(92vw,310px);z-index:5}#modPanel select{width:100%;padding:10px;border-radius:9px;margin:5px 0 12px;background:#e9eef2;color:#17212a}#modPanel label{display:block;text-align:left;font-size:13px;color:#dce7ee}#modPanel h2{margin:0 0 10px;font-size:21px}
 @media(pointer:coarse){#touch{display:block}#gas{display:block}#help{display:none}}
 </style>
 </head>
 <body><div id="game"></div>
-<div id="menu" class="panel"><h1>İSTANBUL SÜRÜŞ</h1><p>Garajdan çık, İstanbul sokaklarında sürüş yap. Bilgisayarda WASD veya ok tuşları; tablette joystick ve gaz düğmesi.</p><button id="start">GARAJDAN ÇIK</button><button id="quality" class="secondary">Grafik: Dengeli</button><p style="font-size:12px">3D tarayıcı oyunu • İlk sürüm</p></div>
+<div id="menu" class="panel"><h1>İSTANBUL SÜRÜŞ</h1><p>Garajdan çık, İstanbul sokaklarında sürüş yap. Bilgisayarda WASD veya ok tuşları; tablette joystick ve gaz düğmesi.</p><button id="start">GARAJDAN ÇIK</button><button id="openMods" class="secondary">MODİFİYE</button><button id="quality" class="secondary">Grafik: Dengeli</button><p style="font-size:12px">3D tarayıcı oyunu • İlk sürüm</p></div>
+<div id="modPanel" class="panel"><h2>🔧 GARAJ MODİFİYE</h2><label>Boya rengi<select id="paintChoice"><option value="#d62d25">Kırmızı</option><option value="#101820">Siyah</option><option value="#f2f2f2">Beyaz</option><option value="#1677ff">Mavi</option><option value="#19a45b">Yeşil</option><option value="#f0c419">Sarı</option><option value="#a64dff">Mor</option></select></label><label>Jant rengi<select id="rimChoice"><option value="#c9d0d6">Gümüş</option><option value="#111111">Siyah</option><option value="#e0b52b">Altın</option><option value="#e34b4b">Kırmızı</option><option value="#35b9ff">Mavi</option></select></label><label><input type="checkbox" id="spoilerChoice"> Spoiler tak</label><label><input type="checkbox" id="neonChoice"> Alt neon ışık</label><label><input type="checkbox" id="lowerChoice"> Arabayı alçalt</label><button id="closeMods" class="secondary">KAPAT</button></div>
 <div id="hud" class="panel">HIZ: <span id="speed">0</span> km/sa</div>
 <div id="actions"><button id="camera" class="secondary">Kamera: Takip</button><button id="back" class="secondary">Garaja dön</button></div>
 <div id="help" class="panel">W / ↑: gaz &nbsp; S / ↓: fren &nbsp; A-D / ← →: dön &nbsp; C: kamera</div>
@@ -59,6 +61,20 @@ const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.65,4.3),mat(0xd62d25,.35))
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.8,2.1),mat(0x263b4a,.25));cabin.position.set(0,1.55,-.25);cabin.castShadow=true;car.add(cabin);
 const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.1),mat(0xe84a37,.35));hood.position.set(0,1.15,1.45);car.add(hood);
 const wheels=[];for(let x of [-1.12,1.12])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,18),mat(0x17191b));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);w.castShadow=true;car.add(w);wheels.push(w);}
+const modGroup=new THREE.Group();car.add(modGroup);
+const rimMeshes=[];for(let x of [-1.29,1.29])for(let z of [-1.35,1.35]){let rim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.045,20),new THREE.MeshStandardMaterial({color:0xc9d0d6,metalness:.8,roughness:.25}));rim.rotation.z=Math.PI/2;rim.position.set(x,.48,z);modGroup.add(rim);rimMeshes.push(rim);}
+const spoiler=new THREE.Group();const spoilerWing=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.38),mat(0x111111,.3));spoilerWing.position.set(0,1.72,-1.82);spoiler.add(spoilerWing);for(let x of [-.58,.58]){let support=new THREE.Mesh(new THREE.BoxGeometry(.09,.35,.1),mat(0x222222));support.position.set(x,1.51,-1.82);spoiler.add(support);}modGroup.add(spoiler);spoiler.visible=false;
+const neon=new THREE.Group();const neonMat=new THREE.MeshStandardMaterial({color:0x00bfff,emissive:0x00bfff,emissiveIntensity:2});for(let x of [-.98,.98]){let strip=new THREE.Mesh(new THREE.BoxGeometry(.08,.035,3.1),neonMat);strip.position.set(x,.23,0);neon.add(strip);}const neonLight=new THREE.PointLight(0x00bfff,0,5);neonLight.position.set(0,.25,0);neon.add(neonLight);modGroup.add(neon);neon.visible=false;
+const paintMeshes=[body,hood];
+function applyPaint(value){paintMeshes.forEach(m=>m.material.color.set(value));}
+function applyRims(value){rimMeshes.forEach(m=>m.material.color.set(value));}
+document.getElementById('openMods').onclick=()=>document.getElementById('modPanel').style.display='block';
+document.getElementById('closeMods').onclick=()=>document.getElementById('modPanel').style.display='none';
+document.getElementById('paintChoice').onchange=e=>applyPaint(e.target.value);
+document.getElementById('rimChoice').onchange=e=>applyRims(e.target.value);
+document.getElementById('spoilerChoice').onchange=e=>spoiler.visible=e.target.checked;
+document.getElementById('neonChoice').onchange=e=>{neon.visible=e.target.checked;neonLight.intensity=e.target.checked?2.2:0;};
+document.getElementById('lowerChoice').onchange=e=>car.scale.y=e.target.checked?.91:1;
 for(let x of [-.72,.72]){let lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.08),mat(0xfff0c1));lamp.position.set(x,.95,2.17);car.add(lamp);}
 if(THREE.GLTFLoader){
  const gltfLoader=new THREE.GLTFLoader();
@@ -73,7 +89,7 @@ if(THREE.GLTFLoader){
   model.position.set(-center.x*fitScale,-bounds.min.y*fitScale,-center.z*fitScale);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   while(car.children.length)car.remove(car.children[0]);
-  car.add(model);
+  car.add(model);car.add(modGroup);
  },undefined,err=>console.warn('araba.glb yüklenemedi; geçici araç gösteriliyor.',err));
 }
 const garage= new THREE.Group();scene.add(garage);
