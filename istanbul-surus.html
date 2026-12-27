@@ -213,7 +213,7 @@ car.position.x+=Math.sin(heading)*speed*dt;car.position.z+=Math.cos(heading)*spe
 car.position.x=THREE.MathUtils.clamp(car.position.x,-220,220);
 // Çizgi işaretlerini oyuncunun önünde sürekli döndürerek yolun sonu görünmez.
 worldMarkers.forEach((m,i)=>{let z=car.position.z-600+i*10;while(z<car.position.z-600)z+=1200;m.position.z=z;});
-trafficCars.forEach(t=>{if(!trafficEnabled)return;t.group.position.z+=t.speed*dt;if(t.group.position.z>car.position.z+100)t.group.position.z=car.position.z-550-Math.random()*100;t.group.position.x=t.lane*5;t.group.rotation.y=t.lane===1?Math.PI:0;});
+trafficCars.forEach(t=>{if(!trafficEnabled)return;t.group.position.z+=(t.lane===1?1:-1)*t.speed*dt;if(t.group.position.z>car.position.z+100)t.group.position.z=car.position.z-550-Math.random()*100;if(t.group.position.z<car.position.z-600)t.group.position.z=car.position.z+100+Math.random()*100;t.group.position.x=t.lane*5;t.group.rotation.y=t.lane===1?0:Math.PI;});
 pedestrians.forEach(p=>{if(!peopleEnabled)return;p.phase+=dt*p.walk;p.group.position.z+=p.dir*dt*p.walk;if(p.group.position.z>car.position.z+90)p.group.position.z=car.position.z-250;if(p.group.position.z<car.position.z-250)p.group.position.z=car.position.z+90;p.legs[0].rotation.x=Math.sin(p.phase)*.55;p.legs[1].rotation.x=-Math.sin(p.phase)*.55;});
 if(engineOsc&&audioCtx&&soundEnabled){engineOsc.frequency.setTargetAtTime(65+Math.abs(speed)*8+(forward?25:0),audioCtx.currentTime,.08);if(engineGain)engineGain.gain.setTargetAtTime(.018+Math.abs(speed)*.0009,audioCtx.currentTime,.12);}
 wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
